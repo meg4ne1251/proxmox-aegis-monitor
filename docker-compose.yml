@@ -1,0 +1,57 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+
+  backend:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # バックエンドはNginx（frontendコンテナ）経由でアクセスするため、
+    # ホストネットワークには公開せず、Docker内部ネットワークのみで通信する。
+    # デバッグ時にホストから直接アクセスする場合は以下のコメントを解除:
+    # ports:
+    #   - "127.0.0.1:4000:4000"
+    expose:
+      - "4000"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      - PROXMOX_HOST=${PROXMOX_HOST}
+      - PROXMOX_TOKEN_ID=${PROXMOX_TOKEN_ID}
+      - PROXMOX_TOKEN_SECRET=${PROXMOX_TOKEN_SECRET}
+      - PROXMOX_VERIFY_SSL=${PROXMOX_VERIFY_SSL:-false}
+      - PROXMOX_NODE=${PROXMOX_NODE:-}
+      - PROXMOX_API_TIMEOUT_MS=${PROXMOX_API_TIMEOUT_MS:-5000}
+      - PROXMOX_API_RETRY_COUNT=${PROXMOX_API_RETRY_COUNT:-3}
+      - POLL_INTERVAL_MS=${POLL_INTERVAL_MS:-3000}
+      - DASHBOARD_USERNAME=${DASHBOARD_USERNAME:-admin}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-24h}
+      - CORS_ORIGIN=${CORS_ORIGIN}
+      - DEMO_MODE=${DEMO_MODE:-false}
+      - LICENSE_KEY=${LICENSE_KEY:-}
+    restart: unless-stopped

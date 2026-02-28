@@ -1,0 +1,20 @@
+{
+  "name": "proxmox-aegis-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server Guardian 3D — Space battleship-themed Proxmox server monitoring system",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build:server": "cd server && npm run build",
+    "build:client": "cd client && npm run build",
+    "build": "npm run build:server && npm run build:client",
+    "generate-keypair": "npx tsx scripts/generate-keypair.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

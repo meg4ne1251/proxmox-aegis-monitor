@@ -1,0 +1,37 @@
+services:
+  license-server:
+    build:
+      context: .
+      dockerfile: license-server/Dockerfile
+    ports:
+      - "${LICENSE_SERVER_PORT:-4100}:4100"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - STRIPE_PRICE_ID=${STRIPE_PRICE_ID}
+      - CHECKOUT_SUCCESS_URL=${CHECKOUT_SUCCESS_URL}
+      - CHECKOUT_CANCEL_URL=${CHECKOUT_CANCEL_URL}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - SMTP_FROM=${SMTP_FROM}
+      - ADMIN_API_KEY=${ADMIN_API_KEY}
+    volumes:
+      - license-data:/app/data
+      - ./license-server/keys:/app/keys:ro
+    restart: unless-stopped
+
+volumes:
+  license-data:

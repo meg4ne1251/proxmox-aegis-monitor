@@ -1,0 +1,108 @@
+/* client/src/styles/global.css */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-color: #0a0a1a;
+  color: #C0D0E0;
+  font-family: 'JetBrains Mono', 'Source Code Pro', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Orbitron', sans-serif;
+  color: #00FFFF;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a1a;
+}
+::-webkit-scrollbar-thumb {
+  background: #1a3a4a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2a4a5a;
+}
+
+/* CRT scanline effect mixin - applied via ::before pseudo element */
+.panel {
+  background: #0d1117;
+  border: 1px solid #1a3a4a;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 255, 0.03) 0px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Glow text */
+.glow-cyan {
+  text-shadow: 0 0 8px #00FFFF;
+}
+
+.glow-green {
+  text-shadow: 0 0 8px #39FF14;
+}
+
+.glow-amber {
+  text-shadow: 0 0 8px #FFB000;
+}
+
+.glow-red {
+  text-shadow: 0 0 8px #FF0000;
+}
+
+/* Blink animation */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.blink {
+  animation: blink 1s ease-in-out infinite;
+}
+
+/* Pulse animation */
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* Critical flash */
+@keyframes criticalFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
