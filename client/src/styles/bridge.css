@@ -556,6 +556,33 @@
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.log-entry.log-error {
+  opacity: 1;
+}
+
+.log-entry.log-running {
+  opacity: 0.85;
+}
+
+.log-category-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  width: 16px;
+  text-align: center;
+}
+
+.log-text-error {
+  color: #FF4444;
+}
+
+.log-text-running {
+  color: #FFB000;
+  font-style: italic;
 }
 
 /* ============================================================

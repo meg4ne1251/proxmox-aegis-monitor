@@ -11,7 +11,7 @@ import { createAuthMiddleware } from './auth/middleware';
 import { createLicenseRoutes, initializeLicense, getCurrentLicenseInfo, setOnLicenseChange } from './license/routes';
 import { WebSocketHandler } from './websocket/handler';
 import { ProxmoxPoller } from './proxmox/poller';
-import { generateDemoMetrics } from './proxmox/demo';
+import { generateDemoMetrics, generateDemoLogs } from './proxmox/demo';
 
 async function main() {
   const config = loadConfig();
@@ -81,6 +81,13 @@ async function main() {
       const data = generateDemoMetrics();
       wsHandler.broadcastMetrics(data);
       wsHandler.broadcastConnectionStatus({ connected: true });
+
+      // Generate demo task logs
+      const demoLogs = generateDemoLogs();
+      if (demoLogs.length > 0) {
+        wsHandler.broadcastLogs(demoLogs);
+      }
+
       demoInterval = setTimeout(emitDemo, config.pollIntervalMs);
     };
     emitDemo();
@@ -88,6 +95,7 @@ async function main() {
     poller = new ProxmoxPoller(config);
     poller.setOnMetrics((data) => wsHandler.broadcastMetrics(data));
     poller.setOnConnectionStatus((status) => wsHandler.broadcastConnectionStatus(status));
+    poller.setOnLogs((logs) => wsHandler.broadcastLogs(logs));
 
     try {
       await poller.initialize();

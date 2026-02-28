@@ -1,6 +1,6 @@
 // client/src/stores/metricsStore.ts
 import { create } from 'zustand';
-import type { HostMetrics, GuestMetrics, MetricsUpdate, ConnectionStatus, Alert, AlertLevel, LogEntry, FilterState, ConnectionState } from '../types';
+import type { HostMetrics, GuestMetrics, MetricsUpdate, ConnectionStatus, Alert, AlertLevel, LogEntry, LogCategory, FilterState, ConnectionState } from '../types';
 import { THRESHOLDS, LIMITS, STORAGE_KEYS } from '../config/constants';
 
 function loadFilterState(): FilterState {
@@ -55,6 +55,7 @@ interface MetricsStore {
   // Actions
   updateMetrics: (data: MetricsUpdate) => void;
   setConnectionStatus: (status: ConnectionStatus) => void;
+  addServerLogs: (logs: LogEntry[]) => void;
   setFilter: (filter: Partial<FilterState>) => void;
   selectShip: (id: string | null) => void;
   resetFilter: () => void;
@@ -96,10 +97,10 @@ export const useMetricsStore = create<MetricsStore>((set, get) => ({
     const addAlert = (level: AlertLevel, message: string, target: string) => {
       newAlerts.push({ id: genId(), level, message, target, timestamp: now });
     };
-    const addLog = (message: string) => {
+    const addLog = (message: string, category: LogCategory = 'system') => {
       const time = new Date(now);
       const timeStr = time.toTimeString().substring(0, 8);
-      newLogs.push({ id: genId(), message: `${timeStr} > ${message}`, timestamp: now });
+      newLogs.push({ id: genId(), message: `${timeStr} > ${message}`, timestamp: now, category, level: 'INFO' });
     };
 
     // Process host
@@ -174,12 +175,12 @@ export const useMetricsStore = create<MetricsStore>((set, get) => ({
       // Status change detection
       if (prevGuestStatus !== undefined && prevGuestStatus !== guest.status) {
         if (guest.status === 'running') {
-          addLog(`${guest.name} started`);
+          addLog(`${guest.name} started`, 'vm');
         } else if (guest.status === 'stopped') {
-          addLog(`${guest.name} went offline`);
+          addLog(`${guest.name} went offline`, 'vm');
           addAlert('INFO', `ℹ ${guest.name} WENT OFFLINE`, guest.id);
         } else if (guest.status === 'paused') {
-          addLog(`${guest.name} paused`);
+          addLog(`${guest.name} paused`, 'vm');
         }
       }
 
@@ -213,7 +214,7 @@ export const useMetricsStore = create<MetricsStore>((set, get) => ({
       if (state.connectionState === 'connected') {
         const now = Date.now();
         const time = new Date(now).toTimeString().substring(0, 8);
-        newLogs.unshift({ id: genId(), message: `${time} > Connection lost`, timestamp: now });
+        newLogs.unshift({ id: genId(), message: `${time} > Connection lost`, timestamp: now, category: 'system' as LogCategory, level: 'CRITICAL' as AlertLevel });
       }
       set({
         connectionState: 'disconnected',
@@ -233,11 +234,18 @@ export const useMetricsStore = create<MetricsStore>((set, get) => ({
         connectionError: null,
         retryIn: null,
         logs: [
-          { id: genId(), message: `${time} > Connection restored`, timestamp: now },
+          { id: genId(), message: `${time} > Connection restored`, timestamp: now, category: 'system' as LogCategory, level: 'INFO' as AlertLevel },
           ...state.logs,
         ].slice(0, LIMITS.maxLogs),
       });
     }
+  },
+
+  addServerLogs: (logs: LogEntry[]) => {
+    const state = get();
+    set({
+      logs: [...logs, ...state.logs].slice(0, LIMITS.maxLogs),
+    });
   },
 
   setFilter: (filter: Partial<FilterState>) => {

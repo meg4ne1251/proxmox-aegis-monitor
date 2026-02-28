@@ -46,3 +46,24 @@ export interface ProxmoxNodeStatusResponse {
 export interface ProxmoxGuestListResponse {
   data: ProxmoxGuestListItem[];
 }
+
+// ============================================================
+// Task / Log Types
+// ============================================================
+
+export interface ProxmoxTaskItem {
+  upid: string;
+  node: string;
+  pid: number;
+  pstart: number;
+  starttime: number;
+  endtime?: number;
+  type: string;       // 'qmstart','qmstop','qmcreate','vzdump','aptupdate' etc.
+  id?: string;        // vmid as string
+  user: string;
+  status?: string;    // 'OK', error message, or absent if running
+}
+
+export interface ProxmoxTaskListResponse {
+  data: ProxmoxTaskItem[];
+}

@@ -3,7 +3,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useMetricsStore } from '../stores/metricsStore';
 import { useLicenseStore } from '../stores/licenseStore';
-import type { MetricsUpdate, ConnectionStatus, LicenseInfo } from '../types';
+import type { MetricsUpdate, ConnectionStatus, LicenseInfo, LogEntry } from '../types';
 import { STORAGE_KEYS } from '../config/constants';
 
 interface UseSocketOptions {
@@ -15,6 +15,7 @@ export function useSocket({ token, onAuthExpired }: UseSocketOptions) {
   const socketRef = useRef<Socket | null>(null);
   const updateMetrics = useMetricsStore((s) => s.updateMetrics);
   const setConnectionStatus = useMetricsStore((s) => s.setConnectionStatus);
+  const addServerLogs = useMetricsStore((s) => s.addServerLogs);
   const setLicenseInfo = useLicenseStore((s) => s.setLicenseInfo);
 
   const reconnect = useCallback(() => {
@@ -53,6 +54,10 @@ export function useSocket({ token, onAuthExpired }: UseSocketOptions) {
       updateMetrics(data);
     });
 
+    socket.on('logs:update', (logs: LogEntry[]) => {
+      addServerLogs(logs);
+    });
+
     socket.on('connection:status', (status: ConnectionStatus) => {
       setConnectionStatus(status);
     });
@@ -76,13 +81,14 @@ export function useSocket({ token, onAuthExpired }: UseSocketOptions) {
       socket.off('disconnect');
       socket.off('connect_error');
       socket.off('metrics:update');
+      socket.off('logs:update');
       socket.off('connection:status');
       socket.off('license:status');
       socket.off('sg3d:auth_expired');
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [token, updateMetrics, setConnectionStatus, setLicenseInfo, onAuthExpired]);
+  }, [token, updateMetrics, setConnectionStatus, addServerLogs, setLicenseInfo, onAuthExpired]);
 
   return { reconnect };
 }

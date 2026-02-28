@@ -1,5 +1,5 @@
 // server/src/proxmox/demo.ts — Demo mode data generator
-import type { MetricsUpdate, HostMetrics, GuestMetrics } from '@shared/types';
+import type { MetricsUpdate, HostMetrics, GuestMetrics, LogEntry, LogCategory } from '@shared/types';
 
 const GB = 1024 * 1024 * 1024;
 const MB = 1024 * 1024;
@@ -78,4 +78,106 @@ export function generateDemoMetrics(): MetricsUpdate {
   });
 
   return { timestamp: now, host, guests };
+}
+
+// ============================================================
+// Demo Task Log Generator
+// ============================================================
+
+let demoLogIdCounter = 0;
+let lastDemoLogTime = 0;
+
+interface DemoTaskEvent {
+  type: string;
+  category: LogCategory;
+  messageTemplate: (time: string) => string;
+  weight: number;  // relative probability
+  level?: 'INFO' | 'WARNING' | 'CRITICAL';
+}
+
+const DEMO_TASK_EVENTS: DemoTaskEvent[] = [
+  // VM operations
+  { type: 'qmstart', category: 'vm', weight: 8, messageTemplate: (t) => `${t} > vm-web started (root@pam)` },
+  { type: 'qmstop', category: 'vm', weight: 5, messageTemplate: (t) => `${t} > vm-web stopped (root@pam)` },
+  { type: 'qmstart', category: 'vm', weight: 6, messageTemplate: (t) => `${t} > vm-db started (root@pam)` },
+  { type: 'qmreboot', category: 'vm', weight: 3, messageTemplate: (t) => `${t} > vm-db rebooted (root@pam)` },
+  { type: 'qmcreate', category: 'vm', weight: 1, messageTemplate: (t) => `${t} > VM 103 created (root@pam)` },
+  { type: 'qmclone', category: 'vm', weight: 1, messageTemplate: (t) => `${t} > VM 104 cloned (root@pam)` },
+  { type: 'qmsnapshot', category: 'vm', weight: 2, messageTemplate: (t) => `${t} > vm-web snapshot taken (root@pam)` },
+  { type: 'qmconfig', category: 'vm', weight: 2, messageTemplate: (t) => `${t} > vm-db config changed (root@pam)` },
+
+  // CT operations
+  { type: 'vzstart', category: 'vm', weight: 4, messageTemplate: (t) => `${t} > ct-proxy started (root@pam)` },
+  { type: 'vzstop', category: 'vm', weight: 3, messageTemplate: (t) => `${t} > ct-proxy stopped (root@pam)` },
+  { type: 'vzcreate', category: 'vm', weight: 1, messageTemplate: (t) => `${t} > CT 105 created (root@pam)` },
+
+  // Backup
+  { type: 'vzdump', category: 'backup', weight: 4, messageTemplate: (t) => `${t} > Backup vm-web: completed` },
+  { type: 'vzdump', category: 'backup', weight: 3, messageTemplate: (t) => `${t} > Backup vm-db: completed` },
+  { type: 'vzdump', category: 'backup', weight: 1, level: 'CRITICAL', messageTemplate: (t) => `${t} > Backup vm-web: failed` },
+  { type: 'vzdump', category: 'backup', weight: 2, messageTemplate: (t) => `${t} > Backup all: in progress` },
+
+  // Updates
+  { type: 'aptupdate', category: 'update', weight: 3, messageTemplate: (t) => `${t} > Package list updated (root@pam)` },
+  { type: 'apt', category: 'update', weight: 2, messageTemplate: (t) => `${t} > Package upgrade completed (root@pam)` },
+
+  // Storage
+  { type: 'imgcopy', category: 'storage', weight: 1, messageTemplate: (t) => `${t} > Image download completed` },
+
+  // HA
+  { type: 'hamigrate', category: 'ha', weight: 1, messageTemplate: (t) => `${t} > HA migrate vm-web (root@pam)` },
+
+  // Service
+  { type: 'srvrestart', category: 'task', weight: 1, messageTemplate: (t) => `${t} > Service restart (root@pam)` },
+
+  // Firewall
+  { type: 'fwupdate', category: 'task', weight: 1, messageTemplate: (t) => `${t} > Firewall rules updated (root@pam)` },
+];
+
+// Total weight for random selection
+const totalWeight = DEMO_TASK_EVENTS.reduce((sum, e) => sum + e.weight, 0);
+
+function pickRandomEvent(): DemoTaskEvent {
+  let r = Math.random() * totalWeight;
+  for (const event of DEMO_TASK_EVENTS) {
+    r -= event.weight;
+    if (r <= 0) return event;
+  }
+  return DEMO_TASK_EVENTS[0];
+}
+
+/**
+ * Generate demo task logs.
+ * Returns 0-2 random events per call, with a minimum interval to avoid flooding.
+ */
+export function generateDemoLogs(): LogEntry[] {
+  const now = Date.now();
+
+  // Minimum 8 seconds between demo log batches
+  if (now - lastDemoLogTime < 8000) return [];
+
+  // Random chance: ~40% to generate an event each poll
+  if (Math.random() > 0.4) return [];
+
+  lastDemoLogTime = now;
+  const count = Math.random() > 0.7 ? 2 : 1;
+  const logs: LogEntry[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const event = pickRandomEvent();
+    const time = new Date(now);
+    const timeStr = time.toTimeString().substring(0, 8);
+
+    logs.push({
+      id: `demo-task-${now}-${++demoLogIdCounter}`,
+      message: event.messageTemplate(timeStr),
+      timestamp: now,
+      category: event.category,
+      level: event.level || 'INFO',
+      taskStatus: event.messageTemplate('').includes('failed') ? 'error' :
+                  event.messageTemplate('').includes('in progress') ? 'running' : 'ok',
+    });
+  }
+
+  return logs;
 }

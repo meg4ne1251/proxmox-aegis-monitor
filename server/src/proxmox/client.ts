@@ -8,6 +8,8 @@ import {
   ProxmoxGuestListResponse,
   ProxmoxNodeListItem,
   ProxmoxGuestListItem,
+  ProxmoxTaskListResponse,
+  ProxmoxTaskItem,
 } from './types';
 
 export class ProxmoxClient {
@@ -100,6 +102,13 @@ export class ProxmoxClient {
 
   async getLxcContainers(node: string): Promise<ProxmoxGuestListItem[]> {
     const response = await this.fetchWithRetry<ProxmoxGuestListResponse>(`/api2/json/nodes/${node}/lxc`);
+    return response.data;
+  }
+
+  async getTasks(node: string, limit = 50): Promise<ProxmoxTaskItem[]> {
+    const response = await this.fetchWithRetry<ProxmoxTaskListResponse>(
+      `/api2/json/nodes/${node}/tasks?limit=${limit}&source=all`
+    );
     return response.data;
   }
 }

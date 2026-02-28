@@ -126,8 +126,33 @@ export interface Alert {
   timestamp: number;
 }
 
+export type LogCategory =
+  | 'system'       // CPU/MEM threshold, connection
+  | 'vm'           // VM start / stop / create / destroy / reboot / migrate
+  | 'backup'       // vzdump backup
+  | 'update'       // apt update / upgrade
+  | 'storage'      // storage/disk tasks
+  | 'ha'           // HA related
+  | 'task';        // generic proxmox task
+
 export interface LogEntry {
   id: string;
   message: string;
   timestamp: number;
+  category?: LogCategory;
+  level?: AlertLevel;
+  taskStatus?: 'ok' | 'running' | 'error';
+}
+
+// Server-side Proxmox task log sent via WebSocket
+export interface ProxmoxTaskLog {
+  upid: string;
+  type: string;       // e.g. 'qmstart', 'vzdump', 'aptupdate'
+  status: string;     // 'OK', running, or error message
+  starttime: number;  // unix timestamp
+  endtime?: number;
+  user: string;
+  vmid?: number;
+  vmName?: string;
+  node: string;
 }

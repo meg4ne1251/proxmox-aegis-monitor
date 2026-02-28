@@ -4,7 +4,7 @@ import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { Config } from '../config';
 import { logger } from '../utils/logger';
-import type { MetricsUpdate, ConnectionStatus, LicenseInfo } from '@shared/types';
+import type { MetricsUpdate, ConnectionStatus, LicenseInfo, LogEntry } from '@shared/types';
 
 export class WebSocketHandler {
   private io: Server;
@@ -73,6 +73,12 @@ export class WebSocketHandler {
 
   broadcastConnectionStatus(status: ConnectionStatus): void {
     this.io.emit('connection:status', status);
+  }
+
+  broadcastLogs(logs: LogEntry[]): void {
+    if (logs.length > 0) {
+      this.io.emit('logs:update', logs);
+    }
   }
 
   broadcastLicenseStatus(info: LicenseInfo): void {

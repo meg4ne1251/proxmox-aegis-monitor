@@ -17,6 +17,8 @@ export type {
   AlertLevel,
   Alert,
   LogEntry,
+  LogCategory,
+  ProxmoxTaskLog,
 } from '@shared/types';
 
 // ============================================================
