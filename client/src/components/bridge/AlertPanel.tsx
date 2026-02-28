@@ -1,5 +1,4 @@
 // client/src/components/bridge/AlertPanel.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetrics } from '../../hooks/useMetrics';
 import { COLORS } from '../../config/constants';

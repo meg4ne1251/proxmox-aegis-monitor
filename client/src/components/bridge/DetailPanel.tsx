@@ -1,5 +1,4 @@
 // client/src/components/bridge/DetailPanel.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetrics } from '../../hooks/useMetrics';
 import { SHIP_TYPES, COLORS } from '../../config/constants';

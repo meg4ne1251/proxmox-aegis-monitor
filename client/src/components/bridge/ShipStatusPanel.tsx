@@ -1,5 +1,4 @@
 // client/src/components/bridge/ShipStatusPanel.tsx
-import React from 'react';
 import { getValueColor } from '../../utils/thresholds';
 import { formatBytesPerSec } from '../../utils/thresholds';
 import { SHIP_TYPES, COLORS } from '../../config/constants';

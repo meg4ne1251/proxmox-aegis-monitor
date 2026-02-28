@@ -1,5 +1,4 @@
 // client/src/components/license/ProFeatureGate.tsx
-import React from 'react';
 import { useLicense } from '../../hooks/useLicense';
 
 interface ProFeatureGateProps {

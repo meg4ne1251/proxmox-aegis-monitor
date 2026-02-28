@@ -1,5 +1,4 @@
 // client/src/components/bridge/BridgeView.tsx
-import React from 'react';
 import FleetOverview from './FleetOverview';
 import TacticalMap from './TacticalMap';
 import DetailPanel from './DetailPanel';

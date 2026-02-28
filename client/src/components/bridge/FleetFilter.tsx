@@ -1,5 +1,4 @@
 // client/src/components/bridge/FleetFilter.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetricsActions, useMetrics } from '../../hooks/useMetrics';
 

@@ -24,11 +24,9 @@ COPY --from=build /app/server/dist ./dist
 COPY --from=build /app/server/node_modules ./node_modules
 COPY --from=build /app/server/package.json ./
 
-# Copy shared types (for path resolution)
-COPY --from=build /app/shared ../shared
-
 # Copy license public key if exists
-COPY server/src/license/keys/ ./dist/license/keys/ 2>/dev/null || true
+RUN mkdir -p ./dist/server/src/license/keys
+COPY --from=build /app/server/src/license/keys/ ./dist/server/src/license/keys/
 
 USER node
 
@@ -37,4 +35,4 @@ EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
   CMD wget -q --spider http://localhost:4000/api/health || exit 1
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/server/src/index.js"]

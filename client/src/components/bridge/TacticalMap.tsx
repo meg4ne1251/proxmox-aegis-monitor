@@ -1,5 +1,5 @@
 // client/src/components/bridge/TacticalMap.tsx
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetrics, useMetricsActions } from '../../hooks/useMetrics';
 import { COLORS, SHIP_TYPES } from '../../config/constants';

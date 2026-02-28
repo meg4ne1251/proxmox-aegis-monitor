@@ -1,6 +1,6 @@
 // client/src/stores/metricsStore.ts
 import { create } from 'zustand';
-import type { HostMetrics, GuestMetrics, MetricsUpdate, ConnectionStatus, Alert, LogEntry, FilterState, ConnectionState } from '../types';
+import type { HostMetrics, GuestMetrics, MetricsUpdate, ConnectionStatus, Alert, AlertLevel, LogEntry, FilterState, ConnectionState } from '../types';
 import { THRESHOLDS, LIMITS, STORAGE_KEYS } from '../config/constants';
 
 function loadFilterState(): FilterState {
@@ -16,8 +16,6 @@ function loadFilterState(): FilterState {
   } catch { /* ignore */ }
   return { searchText: '', showStopped: true };
 }
-
-type AlertLevel = 'INFO' | 'WARNING' | 'CRITICAL';
 
 interface PrevState {
   cpuLevel: Record<string, 'normal' | 'warning' | 'critical'>;
@@ -223,7 +221,7 @@ export const useMetricsStore = create<MetricsStore>((set, get) => ({
         retryIn: status.retryIn || null,
         logs: newLogs.slice(0, LIMITS.maxLogs),
         alerts: [
-          { id: genId(), level: 'CRITICAL', message: '🔴 SIGNAL LOST', target: 'system', timestamp: Date.now() },
+          { id: genId(), level: 'CRITICAL' as const, message: '🔴 SIGNAL LOST', target: 'system', timestamp: Date.now() },
           ...state.alerts.filter(a => a.target !== 'system'),
         ].slice(0, LIMITS.maxAlerts),
       });

@@ -1,5 +1,4 @@
 // client/src/components/ViewToggle.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ViewMode } from '../types';
 

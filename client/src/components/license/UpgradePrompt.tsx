@@ -1,15 +1,14 @@
 // client/src/components/license/UpgradePrompt.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-interface UpgradePromptProps {
+export interface UpgradePromptProps {
   onClose: () => void;
-  onActivate: () => void;
+  onEnterKey: () => void;
 }
 
 const PURCHASE_URL = import.meta.env.VITE_PURCHASE_URL || '#';
 
-export default function UpgradePrompt({ onClose, onActivate }: UpgradePromptProps) {
+export default function UpgradePrompt({ onClose, onEnterKey }: UpgradePromptProps) {
   const { t } = useTranslation();
 
   const features = [
@@ -46,7 +45,7 @@ export default function UpgradePrompt({ onClose, onActivate }: UpgradePromptProp
           </a>
           <button
             className="btn btn-secondary upgrade-activate"
-            onClick={onActivate}
+            onClick={onEnterKey}
           >
             {t('license.enterKey')}
           </button>

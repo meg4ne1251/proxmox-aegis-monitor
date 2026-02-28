@@ -1,5 +1,4 @@
 // client/src/components/license/LicenseBadge.tsx
-import React from 'react';
 import { useLicense } from '../../hooks/useLicense';
 import { COLORS } from '../../config/constants';
 

@@ -1,5 +1,4 @@
 // client/src/components/hud/ConnectionStatus.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetrics } from '../../hooks/useMetrics';
 

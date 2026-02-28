@@ -1,5 +1,4 @@
 // client/src/components/bridge/FleetOverview.tsx
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetrics, useMetricsActions } from '../../hooks/useMetrics';
 import ShipStatusPanel from './ShipStatusPanel';

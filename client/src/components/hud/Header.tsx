@@ -1,5 +1,5 @@
 // client/src/components/hud/Header.tsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMetrics } from '../../hooks/useMetrics';
 import { useLicense } from '../../hooks/useLicense';

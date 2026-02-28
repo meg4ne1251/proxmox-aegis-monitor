@@ -1,5 +1,5 @@
 // client/src/components/license/LicenseActivation.tsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLicenseStore } from '../../stores/licenseStore';
 

@@ -1,5 +1,5 @@
 // client/src/components/DashboardLayout.tsx
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useSocket } from '../hooks/useSocket';
@@ -33,7 +33,7 @@ export default function DashboardLayout() {
   const { reconnect } = useSocket({ token, onAuthExpired });
 
   // Fetch license status on mount
-  React.useEffect(() => {
+  useEffect(() => {
     fetchLicenseStatus();
   }, [fetchLicenseStatus]);
 

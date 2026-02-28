@@ -1,6 +1,7 @@
 // server/src/auth/routes.ts
 import { Router, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import type { StringValue } from 'ms';
 import { timingSafeEqual, createHash } from 'crypto';
 import { Config } from '../config';
 import { logger } from '../utils/logger';
@@ -31,7 +32,7 @@ export function createAuthRoutes(config: Config): Router {
       return;
     }
 
-    const expiresIn = config.jwtExpiresIn;
+    const expiresIn = config.jwtExpiresIn as StringValue;
     const token = jwt.sign(
       { username },
       config.jwtSecret,
