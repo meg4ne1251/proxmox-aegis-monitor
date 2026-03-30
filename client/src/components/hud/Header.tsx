@@ -9,6 +9,7 @@ import ViewToggle from '../ViewToggle';
 import LicenseBadge from '../license/LicenseBadge';
 import LicenseActivation from '../license/LicenseActivation';
 import UpgradePrompt from '../license/UpgradePrompt';
+import SettingsModal from '../settings/SettingsModal';
 import type { ViewMode } from '../../types';
 
 interface HeaderProps {
@@ -25,6 +26,7 @@ export default function Header({ view, onViewChange, onLogout, showUpgradeModal,
   const { isPro } = useLicense();
   const [showLicenseModal, setShowLicenseModal] = useState(false);
   const [showActivation, setShowActivation] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const isOverloaded = host ? host.cpu >= 90 : false;
 
@@ -62,6 +64,9 @@ export default function Header({ view, onViewChange, onLogout, showUpgradeModal,
         <div className="header-right">
           <ViewToggle view={view} onViewChange={onViewChange} isPro={isPro} />
           <LicenseBadge onClick={() => setShowLicenseModal(true)} />
+          <button className="settings-header-btn" onClick={() => setShowSettings(true)} title="Settings">
+            ⚙
+          </button>
           <button className="lang-toggle" onClick={toggleLang}>
             {i18n.language === 'ja' ? 'EN' : 'JA'}
           </button>
@@ -85,6 +90,10 @@ export default function Header({ view, onViewChange, onLogout, showUpgradeModal,
             setShowActivation(false);
           }}
         />
+      )}
+
+      {showSettings && (
+        <SettingsModal onClose={() => setShowSettings(false)} />
       )}
     </>
   );

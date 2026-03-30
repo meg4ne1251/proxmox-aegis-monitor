@@ -71,6 +71,10 @@ export function useSocket({ token, onAuthExpired }: UseSocketOptions) {
       onAuthExpired();
     });
 
+    socket.on('settings:changed', (_data: { demoMode: boolean; pollIntervalMs: number }) => {
+      // Settings changed notification — could be used for UI updates in the future
+    });
+
     // Handle max reconnection attempts
     socket.io.on('reconnect_failed', () => {
       setConnectionStatus({ connected: false, error: 'TIMEOUT' });
@@ -85,6 +89,7 @@ export function useSocket({ token, onAuthExpired }: UseSocketOptions) {
       socket.off('connection:status');
       socket.off('license:status');
       socket.off('sg3d:auth_expired');
+      socket.off('settings:changed');
       socket.disconnect();
       socketRef.current = null;
     };

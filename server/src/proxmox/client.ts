@@ -12,6 +12,9 @@ import {
   ProxmoxTaskItem,
 } from './types';
 
+// Reusable HTTPS agent for SSL verification bypass
+const insecureAgent = new https.Agent({ rejectUnauthorized: false });
+
 export class ProxmoxClient {
   private baseUrl: string;
   private authHeader: string;
@@ -33,16 +36,21 @@ export class ProxmoxClient {
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
     try {
-      const response = await fetch(url, {
+      const fetchOptions: RequestInit & { agent?: https.Agent } = {
         method: 'GET',
         headers: {
           Authorization: this.authHeader,
           'Content-Type': 'application/json',
         },
         signal: controller.signal,
-        // @ts-expect-error Node.js fetch option
-        dispatcher: this.verifySsl ? undefined : new (await import('https')).Agent({ rejectUnauthorized: false }),
-      });
+      };
+
+      // Apply SSL bypass agent for self-signed certificates
+      if (!this.verifySsl) {
+        (fetchOptions as Record<string, unknown>).agent = insecureAgent;
+      }
+
+      const response = await fetch(url, fetchOptions);
 
       if (response.status === 401 || response.status === 403) {
         throw new AuthError(`Authentication failed: ${response.status}`);

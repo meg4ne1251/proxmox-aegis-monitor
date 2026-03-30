@@ -51,6 +51,11 @@ export class WebSocketHandler {
       const userData = (socket as Socket & { userData?: { username: string; exp: number } }).userData;
       logger.info('WEBSOCKET', `Client connected: ${userData?.username || 'unknown'}`);
 
+      // Send current license status to newly connected client
+      if (this.initialLicenseInfo) {
+        socket.emit('license:status', this.initialLicenseInfo);
+      }
+
       socket.on('disconnect', (reason) => {
         logger.info('WEBSOCKET', `Client disconnected: ${reason}`);
       });
@@ -82,14 +87,19 @@ export class WebSocketHandler {
   }
 
   broadcastLicenseStatus(info: LicenseInfo): void {
+    this.initialLicenseInfo = info;
     this.io.emit('license:status', info);
   }
 
+  broadcastSettingsChanged(data: { demoMode: boolean; pollIntervalMs: number }): void {
+    this.io.emit('settings:changed', data);
+  }
+
+  private initialLicenseInfo: LicenseInfo | null = null;
+
   sendInitialLicenseStatus(info: LicenseInfo): void {
-    // Send license status to newly connected clients
-    this.io.on('connection', (socket: Socket) => {
-      socket.emit('license:status', info);
-    });
+    // Store the license info so newly connected clients receive it
+    this.initialLicenseInfo = info;
   }
 
   disconnectAll(): void {

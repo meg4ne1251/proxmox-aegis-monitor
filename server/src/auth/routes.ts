@@ -27,7 +27,8 @@ export function createAuthRoutes(config: Config): Router {
       username !== config.dashboardUsername ||
       !verifyPassword(password, config.dashboardPassword)
     ) {
-      logger.warn('AUTH', `Failed login attempt for user: ${username}`);
+      const sanitizedUser = username.replace(/[\x00-\x1F\x7F]/g, '').substring(0, 64);
+      logger.warn('AUTH', `Failed login attempt for user: ${sanitizedUser}`);
       res.status(401).json({ error: 'Invalid credentials' });
       return;
     }

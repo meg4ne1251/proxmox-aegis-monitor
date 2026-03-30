@@ -1,7 +1,7 @@
 // client/src/stores/licenseStore.ts
 import { create } from 'zustand';
 import type { LicenseInfo, LicenseStatusResponse } from '../types';
-import { STORAGE_KEYS } from '../config/constants';
+import { STORAGE_KEYS, DEFAULT_FREE_FEATURES } from '../config/constants';
 
 interface ActivationResult {
   success: boolean;
@@ -33,7 +33,7 @@ function getAuthHeaders(): Record<string, string> {
 
 export const useLicenseStore = create<LicenseStore>((set) => ({
   tier: 'free',
-  features: ['bridge_view'],
+  features: [...DEFAULT_FREE_FEATURES],
   licensee: null,
   activatedAt: null,
   loading: false,
@@ -106,7 +106,7 @@ export const useLicenseStore = create<LicenseStore>((set) => ({
       if (data.success) {
         set({
           tier: 'free',
-          features: ['bridge_view'],
+          features: [...DEFAULT_FREE_FEATURES],
           licensee: null,
           activatedAt: null,
           loading: false,

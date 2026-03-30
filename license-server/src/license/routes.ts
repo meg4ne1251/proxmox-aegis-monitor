@@ -1,10 +1,20 @@
 // license-server/src/license/routes.ts
 import { Router, Request, Response } from 'express';
+import { timingSafeEqual } from 'crypto';
 import { generateLicenseKey } from './generator';
 import { insertLicense, listLicenses, findLicenseById, revokeLicense } from '../db/client';
 import { sendLicenseEmail } from '../email/sender';
 import { logger } from '../utils/logger';
 import type { LicenseServerConfig } from '../config';
+
+function verifyApiKey(input: string, expected: string): boolean {
+  const inputBuf = Buffer.from(input);
+  const expectedBuf = Buffer.from(expected);
+  if (inputBuf.length !== expectedBuf.length) {
+    return false;
+  }
+  return timingSafeEqual(inputBuf, expectedBuf);
+}
 
 export function createAdminRoutes(config: LicenseServerConfig): Router {
   const router = Router();
@@ -17,7 +27,7 @@ export function createAdminRoutes(config: LicenseServerConfig): Router {
       return;
     }
     const token = authHeader.substring(7);
-    if (token !== config.adminApiKey) {
+    if (!verifyApiKey(token, config.adminApiKey)) {
       res.status(403).json({ error: 'Forbidden' });
       return;
     }

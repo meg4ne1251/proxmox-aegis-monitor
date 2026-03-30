@@ -717,6 +717,20 @@
   color: #00FFFF;
 }
 
+.settings-header-btn {
+  background: none;
+  border: none;
+  color: #8080A0;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.settings-header-btn:hover {
+  color: #FFB000;
+}
+
 .logout-btn {
   background: none;
   border: none;

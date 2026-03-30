@@ -5,6 +5,8 @@ import { validateLicenseKey } from './validator';
 import { logger } from '../utils/logger';
 import type { LicensePayload, LicenseInfo } from '@shared/types';
 
+const DEFAULT_FREE_FEATURES = ['bridge_view'] as const;
+
 interface LicenseState {
   tier: 'free' | 'pro';
   features: string[];
@@ -15,7 +17,7 @@ interface LicenseState {
 
 let currentLicense: LicenseState = {
   tier: 'free',
-  features: ['bridge_view'],
+  features: [...DEFAULT_FREE_FEATURES],
   licensee: null,
   activatedAt: null,
   payload: null,
@@ -117,7 +119,7 @@ export function createLicenseRoutes(): Router {
   router.post('/deactivate', (_req: AuthRequest, res: Response): void => {
     currentLicense = {
       tier: 'free',
-      features: ['bridge_view'],
+      features: [...DEFAULT_FREE_FEATURES],
       licensee: null,
       activatedAt: null,
       payload: null,
@@ -126,7 +128,7 @@ export function createLicenseRoutes(): Router {
     logger.info('LICENSE', 'License deactivated locally');
 
     if (onLicenseChange) {
-      onLicenseChange({ tier: 'free', features: ['bridge_view'] });
+      onLicenseChange({ tier: 'free', features: [...DEFAULT_FREE_FEATURES] });
     }
 
     res.json({

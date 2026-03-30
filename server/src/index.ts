@@ -9,6 +9,8 @@ import { logger } from './utils/logger';
 import { createAuthRoutes } from './auth/routes';
 import { createAuthMiddleware } from './auth/middleware';
 import { createLicenseRoutes, initializeLicense, getCurrentLicenseInfo, setOnLicenseChange } from './license/routes';
+import { createSettingsRoutes, setOnSettingsChange } from './settings/routes';
+import type { SettingsPayload } from './settings/routes';
 import { WebSocketHandler } from './websocket/handler';
 import { ProxmoxPoller } from './proxmox/poller';
 import { generateDemoMetrics, generateDemoLogs } from './proxmox/demo';
@@ -57,6 +59,7 @@ async function main() {
 
   app.use('/api/auth', loginLimiter, createAuthRoutes(config));
   app.use('/api/license', authMiddleware, licenseLimiter, createLicenseRoutes());
+  app.use('/api/settings', authMiddleware, createSettingsRoutes(config));
 
   // WebSocket
   const wsHandler = new WebSocketHandler(httpServer, config);
@@ -70,11 +73,25 @@ async function main() {
   const licenseInfo = getCurrentLicenseInfo();
   wsHandler.sendInitialLicenseStatus(licenseInfo);
 
-  // Start polling or demo mode
+  // ============================================================
+  // Dynamic Poller / Demo Mode Management
+  // ============================================================
+
   let poller: ProxmoxPoller | null = null;
   let demoInterval: ReturnType<typeof setTimeout> | null = null;
 
-  if (config.demoMode) {
+  function stopCurrentMode(): void {
+    if (poller) {
+      poller.stop();
+      poller = null;
+    }
+    if (demoInterval) {
+      clearTimeout(demoInterval);
+      demoInterval = null;
+    }
+  }
+
+  function startDemoMode(): void {
     logger.info('SERVER', 'Running in DEMO MODE with simulated data');
 
     const emitDemo = () => {
@@ -91,15 +108,58 @@ async function main() {
       demoInterval = setTimeout(emitDemo, config.pollIntervalMs);
     };
     emitDemo();
-  } else {
+  }
+
+  async function startProxmoxMode(): Promise<void> {
     poller = new ProxmoxPoller(config);
     poller.setOnMetrics((data) => wsHandler.broadcastMetrics(data));
     poller.setOnConnectionStatus((status) => wsHandler.broadcastConnectionStatus(status));
     poller.setOnLogs((logs) => wsHandler.broadcastLogs(logs));
 
+    await poller.initialize();
+    poller.start();
+  }
+
+  // Register settings change callback
+  setOnSettingsChange(async (settings: SettingsPayload) => {
     try {
-      await poller.initialize();
-      poller.start();
+      stopCurrentMode();
+
+      if (settings.demoMode) {
+        startDemoMode();
+      } else {
+        await startProxmoxMode();
+      }
+
+      // Broadcast new settings mode to clients
+      wsHandler.broadcastSettingsChanged({
+        demoMode: settings.demoMode,
+        pollIntervalMs: settings.pollIntervalMs,
+      });
+
+      return { success: true };
+    } catch (error) {
+      const msg = (error as Error).message;
+      logger.error('SETTINGS', `Failed to apply settings: ${msg}`);
+
+      // Fallback to demo mode
+      try {
+        config.demoMode = true;
+        startDemoMode();
+      } catch {
+        // Critical failure
+      }
+
+      return { success: false, error: msg };
+    }
+  });
+
+  // Initial startup
+  if (config.demoMode) {
+    startDemoMode();
+  } else {
+    try {
+      await startProxmoxMode();
     } catch (error) {
       logger.error('SERVER', `Failed to initialize Proxmox connection: ${(error as Error).message}`);
       process.exit(1);
@@ -121,17 +181,10 @@ async function main() {
     }, 10000);
 
     try {
-      // 1. Stop polling
-      if (poller) poller.stop();
-      if (demoInterval) clearTimeout(demoInterval);
-
-      // 2. Disconnect all WebSocket clients
+      stopCurrentMode();
       wsHandler.disconnectAll();
-
-      // 3. Close Socket.io
       await wsHandler.close();
 
-      // 4. Close HTTP server
       await new Promise<void>((resolve) => {
         httpServer.close(() => resolve());
       });

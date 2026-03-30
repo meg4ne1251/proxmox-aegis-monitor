@@ -93,45 +93,46 @@ interface DemoTaskEvent {
   messageTemplate: (time: string) => string;
   weight: number;  // relative probability
   level?: 'INFO' | 'WARNING' | 'CRITICAL';
+  taskStatus?: 'ok' | 'running' | 'error';
 }
 
 const DEMO_TASK_EVENTS: DemoTaskEvent[] = [
   // VM operations
-  { type: 'qmstart', category: 'vm', weight: 8, messageTemplate: (t) => `${t} > vm-web started (root@pam)` },
-  { type: 'qmstop', category: 'vm', weight: 5, messageTemplate: (t) => `${t} > vm-web stopped (root@pam)` },
-  { type: 'qmstart', category: 'vm', weight: 6, messageTemplate: (t) => `${t} > vm-db started (root@pam)` },
-  { type: 'qmreboot', category: 'vm', weight: 3, messageTemplate: (t) => `${t} > vm-db rebooted (root@pam)` },
-  { type: 'qmcreate', category: 'vm', weight: 1, messageTemplate: (t) => `${t} > VM 103 created (root@pam)` },
-  { type: 'qmclone', category: 'vm', weight: 1, messageTemplate: (t) => `${t} > VM 104 cloned (root@pam)` },
-  { type: 'qmsnapshot', category: 'vm', weight: 2, messageTemplate: (t) => `${t} > vm-web snapshot taken (root@pam)` },
-  { type: 'qmconfig', category: 'vm', weight: 2, messageTemplate: (t) => `${t} > vm-db config changed (root@pam)` },
+  { type: 'qmstart', category: 'vm', weight: 8, taskStatus: 'ok', messageTemplate: (t) => `${t} > vm-web started (root@pam)` },
+  { type: 'qmstop', category: 'vm', weight: 5, taskStatus: 'ok', messageTemplate: (t) => `${t} > vm-web stopped (root@pam)` },
+  { type: 'qmstart', category: 'vm', weight: 6, taskStatus: 'ok', messageTemplate: (t) => `${t} > vm-db started (root@pam)` },
+  { type: 'qmreboot', category: 'vm', weight: 3, taskStatus: 'ok', messageTemplate: (t) => `${t} > vm-db rebooted (root@pam)` },
+  { type: 'qmcreate', category: 'vm', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > VM 103 created (root@pam)` },
+  { type: 'qmclone', category: 'vm', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > VM 104 cloned (root@pam)` },
+  { type: 'qmsnapshot', category: 'vm', weight: 2, taskStatus: 'ok', messageTemplate: (t) => `${t} > vm-web snapshot taken (root@pam)` },
+  { type: 'qmconfig', category: 'vm', weight: 2, taskStatus: 'ok', messageTemplate: (t) => `${t} > vm-db config changed (root@pam)` },
 
   // CT operations
-  { type: 'vzstart', category: 'vm', weight: 4, messageTemplate: (t) => `${t} > ct-proxy started (root@pam)` },
-  { type: 'vzstop', category: 'vm', weight: 3, messageTemplate: (t) => `${t} > ct-proxy stopped (root@pam)` },
-  { type: 'vzcreate', category: 'vm', weight: 1, messageTemplate: (t) => `${t} > CT 105 created (root@pam)` },
+  { type: 'vzstart', category: 'vm', weight: 4, taskStatus: 'ok', messageTemplate: (t) => `${t} > ct-proxy started (root@pam)` },
+  { type: 'vzstop', category: 'vm', weight: 3, taskStatus: 'ok', messageTemplate: (t) => `${t} > ct-proxy stopped (root@pam)` },
+  { type: 'vzcreate', category: 'vm', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > CT 105 created (root@pam)` },
 
   // Backup
-  { type: 'vzdump', category: 'backup', weight: 4, messageTemplate: (t) => `${t} > Backup vm-web: completed` },
-  { type: 'vzdump', category: 'backup', weight: 3, messageTemplate: (t) => `${t} > Backup vm-db: completed` },
-  { type: 'vzdump', category: 'backup', weight: 1, level: 'CRITICAL', messageTemplate: (t) => `${t} > Backup vm-web: failed` },
-  { type: 'vzdump', category: 'backup', weight: 2, messageTemplate: (t) => `${t} > Backup all: in progress` },
+  { type: 'vzdump', category: 'backup', weight: 4, taskStatus: 'ok', messageTemplate: (t) => `${t} > Backup vm-web: completed` },
+  { type: 'vzdump', category: 'backup', weight: 3, taskStatus: 'ok', messageTemplate: (t) => `${t} > Backup vm-db: completed` },
+  { type: 'vzdump', category: 'backup', weight: 1, level: 'CRITICAL', taskStatus: 'error', messageTemplate: (t) => `${t} > Backup vm-web: failed` },
+  { type: 'vzdump', category: 'backup', weight: 2, taskStatus: 'running', messageTemplate: (t) => `${t} > Backup all: in progress` },
 
   // Updates
-  { type: 'aptupdate', category: 'update', weight: 3, messageTemplate: (t) => `${t} > Package list updated (root@pam)` },
-  { type: 'apt', category: 'update', weight: 2, messageTemplate: (t) => `${t} > Package upgrade completed (root@pam)` },
+  { type: 'aptupdate', category: 'update', weight: 3, taskStatus: 'ok', messageTemplate: (t) => `${t} > Package list updated (root@pam)` },
+  { type: 'apt', category: 'update', weight: 2, taskStatus: 'ok', messageTemplate: (t) => `${t} > Package upgrade completed (root@pam)` },
 
   // Storage
-  { type: 'imgcopy', category: 'storage', weight: 1, messageTemplate: (t) => `${t} > Image download completed` },
+  { type: 'imgcopy', category: 'storage', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > Image download completed` },
 
   // HA
-  { type: 'hamigrate', category: 'ha', weight: 1, messageTemplate: (t) => `${t} > HA migrate vm-web (root@pam)` },
+  { type: 'hamigrate', category: 'ha', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > HA migrate vm-web (root@pam)` },
 
   // Service
-  { type: 'srvrestart', category: 'task', weight: 1, messageTemplate: (t) => `${t} > Service restart (root@pam)` },
+  { type: 'srvrestart', category: 'task', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > Service restart (root@pam)` },
 
   // Firewall
-  { type: 'fwupdate', category: 'task', weight: 1, messageTemplate: (t) => `${t} > Firewall rules updated (root@pam)` },
+  { type: 'fwupdate', category: 'task', weight: 1, taskStatus: 'ok', messageTemplate: (t) => `${t} > Firewall rules updated (root@pam)` },
 ];
 
 // Total weight for random selection
@@ -174,8 +175,7 @@ export function generateDemoLogs(): LogEntry[] {
       timestamp: now,
       category: event.category,
       level: event.level || 'INFO',
-      taskStatus: event.messageTemplate('').includes('failed') ? 'error' :
-                  event.messageTemplate('').includes('in progress') ? 'running' : 'ok',
+      taskStatus: event.taskStatus || 'ok',
     });
   }
 

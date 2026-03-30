@@ -2,6 +2,7 @@
 import { Router, Request, Response } from 'express';
 import Stripe from 'stripe';
 import type { LicenseServerConfig } from '../config';
+import { logger } from '../utils/logger';
 
 export function createCheckoutRoutes(config: LicenseServerConfig): Router {
   const router = Router();
@@ -25,6 +26,7 @@ export function createCheckoutRoutes(config: LicenseServerConfig): Router {
 
       res.json({ url: session.url });
     } catch (err) {
+      logger.error('Checkout', `Failed to create checkout session: ${(err as Error).message}`);
       res.status(500).json({ error: 'Failed to create checkout session' });
     }
   });

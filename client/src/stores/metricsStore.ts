@@ -210,17 +210,17 @@ export const useMetricsStore = create<MetricsStore>((set, get) => ({
   setConnectionStatus: (status: ConnectionStatus) => {
     const state = get();
     if (!status.connected) {
-      const newLogs = state.logs;
+      let updatedLogs = state.logs;
       if (state.connectionState === 'connected') {
         const now = Date.now();
         const time = new Date(now).toTimeString().substring(0, 8);
-        newLogs.unshift({ id: genId(), message: `${time} > Connection lost`, timestamp: now, category: 'system' as LogCategory, level: 'CRITICAL' as AlertLevel });
+        updatedLogs = [{ id: genId(), message: `${time} > Connection lost`, timestamp: now, category: 'system' as LogCategory, level: 'CRITICAL' as AlertLevel }, ...state.logs];
       }
       set({
         connectionState: 'disconnected',
         connectionError: status.error || null,
         retryIn: status.retryIn || null,
-        logs: newLogs.slice(0, LIMITS.maxLogs),
+        logs: updatedLogs.slice(0, LIMITS.maxLogs),
         alerts: [
           { id: genId(), level: 'CRITICAL' as const, message: '🔴 SIGNAL LOST', target: 'system', timestamp: Date.now() },
           ...state.alerts.filter(a => a.target !== 'system'),
